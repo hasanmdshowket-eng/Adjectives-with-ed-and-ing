@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 4 Quiz: -ED vs -ING Adjectives</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #f4f7f9;
+            --container-bg: #ffffff;
+            --text-color: #333;
+            --primary-blue: #005A9C; /* Professional Blue */
+            --accent-teal: #009688; /* Teal */
+            --correct-green: #28a745;
+            --incorrect-red: #dc3545;
+            --hint-yellow: #fff3cd;
+            --hint-border: #ffeeba;
+            --border-color: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #quiz-container {
+            background-color: var(--container-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        #progress-bar-full {
+            width: 100%;
+            background-color: #eee;
+            height: 8px;
+        }
+
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--accent-teal);
+            transition: width 0.3s ease;
+        }
+
+        .quiz-content {
+            padding: 40px;
+        }
+
+        #question-number {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent-teal);
+            margin-bottom: 10px;
+        }
+
+        #question-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        #options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-btn {
+            font-family: 'Lato', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            text-align: left;
+            background-color: var(--container-bg);
+            color: var(--primary-blue);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #f9f9f9;
+            border-color: var(--accent-teal);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .option-btn.correct {
+            background-color: #eaf6ec;
+            border-color: var(--correct-green);
+            color: var(--correct-green);
+        }
+
+        .option-btn.incorrect {
+            background-color: #fbebee;
+            border-color: var(--incorrect-red);
+            color: var(--incorrect-red);
+        }
+
+        #hint-container {
+            background-color: var(--hint-yellow);
+            border: 1px solid var(--hint-border);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 25px;
+            font-size: 16px;
+            color: #856404;
+            display: none; /* Hidden by default */
+        }
+
+        #feedback-container {
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 25px;
+            font-size: 16px;
+            line-height: 1.6;
+            display: none; /* Hidden by default */
+        }
+
+        #feedback-container.correct {
+            background-color: #eaf6ec;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        #feedback-container.incorrect {
+            background-color: #fbebee;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .quiz-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 40px;
+            background-color: #f9fafb;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .nav-btn {
+            font-family: 'Lato', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        #hint-button {
+            background-color: #ffc107;
+            color: var(--text-color);
+        }
+
+        #hint-button:hover {
+            background-color: #e0a800;
+        }
+
+        #next-button {
+            background-color: var(--primary-blue);
+            color: #ffffff;
+            display: none; /* Hidden until answer is selected */
+        }
+
+        #next-button:hover {
+            background-color: #003e6f;
+        }
+
+        #results-container {
+            display: none; /* Hidden by default */
+            text-align: center;
+            padding: 40px;
+        }
+
+        #results-container h2 {
+            font-size: 32px;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+        }
+
+        #results-score {
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+
+        #results-score strong {
+            font-size: 28px;
+            color: var(--accent-teal);
+        }
+
+        #restart-button {
+            background-color: var(--accent-teal);
+            color: #ffffff;
+        }
+        #restart-button:hover {
+            background-color: #007a6e;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <!-- Progress Bar -->
+        <div id="progress-bar-full">
+            <div id="progress-bar"></div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div class="quiz-content" id="quiz-content">
+            <div id="question-number"></div>
+            <div id="question-text"></div>
+            <div id="options-container"></div>
+            <div id="hint-container"></div>
+            <div id="feedback-container"></div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-container">
+            <h2>Quiz Complete!</h2>
+            <p id="results-score">Your score: <strong>0 / 0</strong></p>
+            <button class="nav-btn" id="restart-button">Restart Quiz</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="quiz-navigation" id="quiz-navigation">
+            <button class="nav-btn" id="hint-button">Show Hint</button>
+            <button class="nav-btn" id="next-button">Next Question</button>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // This data is converted from the "ed-ing-quiz-g12" file.
+        const quizData = [
+            {"questionNumber":1,"question":"According to Slide 4, what is the primary function of an adjective ending in '-ed'?","hint":"Think about the title of Slide 4: 'Describing the Feeling'. Does this describe the cause or the effect?","answerOptions":[{"text":"To describe the thing or situation that causes a feeling.","isCorrect":false,"rationale":"This is incorrect. This describes '-ing' adjectives (the 'source'), as explained on Slide 9."},{"text":"To describe an emotion or internal feeling a person has.","isCorrect":true,"rationale":"This is correct. Slide 4 states that '-ed' adjectives describe emotions and tell us how a person feels (their 'internal state')."},{"text":"To describe a permanent characteristic of a person.","isCorrect":false,"rationale":"This is incorrect. While a person can be 'interesting', an '-ed' adjective like 'interested' describes a temporary feeling, not a permanent trait."},{"text":"To describe an action a person is performing.","isCorrect":false,"rationale":"This is incorrect. That is the function of a verb, not an adjective in this context."}]},
+            {"questionNumber":2,"question":"According to Slide 9, what is the primary function of an adjective ending in '-ing'?","hint":"Think about the title of Slide 9: 'Describing the Cause'. Is this the source or the feeling itself?","answerOptions":[{"text":"To describe the internal state or emotion of a person.","isCorrect":false,"rationale":"This is incorrect. This is the function of an '-ed' adjective, as explained on Slide 4."},{"text":"To describe the person, thing, or situation that *causes* an emotion.","isCorrect":true,"rationale":"This is correct. Slide 9 states that '-ing' adjectives describe the 'source' of the feeling (its 'external qualities')."},{"text":"To describe the receiver of an emotion.","isCorrect":false,"rationale":"This is incorrect. The '-ing' form is the *source* or *cause*, not the receiver."},{"text":"To describe a feeling that two people share.","isCorrect":false,"rationale":"This is incorrect. The '-ing' adjective describes the quality of the thing itself."}]},
+            {"questionNumber":3,"question":"Slide 5 states that '-ed' adjectives focus on the 'Receiver'. What does this mean?","hint":"In the sentence 'I was bored', who is the 'receiver' of the boredom?","answerOptions":[{"text":"The adjective describes the person *giving* the feeling.","isCorrect":false,"rationale":"This is incorrect. The person *giving* the feeling would be the 'source' and would be described with '-ing'."},{"text":"The adjective describes the person *experiencing* or *receiving* the feeling.","isCorrect":true,"rationale":"This is correct. The 'receiver' is the subject who feels the emotion (e.g., 'I' was bored)."},{"text":"The adjective describes the object being discussed.","isCorrect":false,"rationale":"This is incorrect. Describing the object (e.g., 'the film') would require an '-ing' adjective."},{"text":"The adjective describes the communication itself.","isCorrect":false,"rationale":"This is incorrect. The 'receiver' is the person, not the message."}]},
+            {"questionNumber":4,"question":"Slide 10 states that '-ing' adjectives focus on the 'Source'. What does this mean?","hint":"In the sentence 'The lesson was boring', what is the 'source' of the boredom?","answerOptions":[{"text":"The adjective describes the quality of the thing that *causes* a feeling.","isCorrect":true,"rationale":"This is correct. The 'source' is the thing (film, lesson, noise) that has the quality (frightening, boring, annoying) that makes someone feel an emotion."},{"text":"The adjective describes the person who *feels* the emotion.","isCorrect":false,"rationale":"This is incorrect. The person who *feels* the emotion is the 'receiver' and is described with '-ed'."},{"text":"The adjective describes the location where the feeling happens.","isCorrect":false,"rationale":"This is incorrect. The 'source' is the thing itself, not the location."},{"text":"The adjective describes the end result of the feeling.","isCorrect":false,"rationale":"This is incorrect. The '-ing' form is the *cause*, not the result."}]},
+            {"questionNumber":5,"question":"What is the cause-and-effect relationship described in Slide 14?","hint":"Think of the example: 'A boring lesson...' (cause) '...makes you feel bored.' (effect).","answerOptions":[{"text":"An '-ed' adjective is the CAUSE, and an '-ing' adjective is the EFFECT.","isCorrect":false,"rationale":"This is incorrect. It's the other way around."},{"text":"An '-ing' adjective (the source) is the CAUSE, and an '-ed' adjective (the feeling) is the EFFECT.","isCorrect":true,"rationale":"This is correct. As Slide 14 explains, an '-ing' thing *makes* a person feel '-ed'."},{"text":"The two adjectives are interchangeable and have no relationship.","isCorrect":false,"rationale":"This is incorrect. Slides 2 and 3 stress that while they are confused, they are *not* interchangeable and have a precise relationship."},{"text":"Both adjectives are causes, and the effect is an action.","isCorrect":false,"rationale":"This is incorrect. One is the cause (source) and one is the effect (feeling)."}]},
+            {"questionNumber":6,"question":"Which of these is *NOT* a listed adjective pair in Slide 16?","hint":"Review the four bullet points on Slide 16. Three of these options are there.","answerOptions":[{"text":"confused / confusing","isCorrect":false,"rationale":"This is incorrect. 'confused / confusing' *is* listed on Slide 16."},{"text":"excited / exciting","isCorrect":false,"rationale":"This is incorrect. 'excited / exciting' *is* listed on Slide 16."},{"text":"worried / worrying","isCorrect":false,"rationale":"This is incorrect. 'worried / worrying' *is* listed on Slide 16."},{"text":"happy / happying","isCorrect":true,"rationale":"This is correct. 'happy' is an adjective, but 'happying' is not a standard English adjective. This pair is not on the list."}]},
+            {"questionNumber":7,"question":"According to the 'Simple Check' on Slide 17, which sentence correctly demonstrates the rule?","hint":"The '-ing' word *causes* the '-ed' feeling. The source (work) causes the feeling (I).","answerOptions":[{"text":"The work was tired, so I feel tiring.","isCorrect":false,"rationale":"This is incorrect. The grammar is reversed. The work (source) should be '-ing' and the person (receiver) should be '-ed'."},{"text":"The work was tiring, so I feel tired.","isCorrect":true,"rationale":"This is correct. The work (source) is 'tiring' and the feeling (effect) is 'tired'."},{"text":"The work was tired, so I feel tired.","isCorrect":false,"rationale":"This is incorrect. The work (source) cannot be 'tired'; it must be 'tiring'."},{"text":"The work was tiring, so I feel tiring.","isCorrect":false,"rationale":"This is incorrect. The person's feeling (effect) cannot be 'tiring'; it must be 'tired'."}]},
+            {"questionNumber":8,"question":"According to Slide 18, what is the professional difference between 'I am bored' and 'This meeting is boring'?","hint":"Which sentence describes the person ('-ed') and which describes the situation ('-ing')?","answerOptions":[{"text":"There is no difference; they mean the same thing.","isCorrect":false,"rationale":"This is incorrect. Slide 18 explicitly states there is a strategic difference."},{"text":"'I am bored' is a critique, while 'This meeting is boring' is a personal feeling.","isCorrect":false,"rationale":"This is incorrect. The roles are reversed."},{"text":"'I am bored' is a personal admission, while 'This meeting is boring' is a direct critique of the source.","isCorrect":true,"rationale":"This is correct. 'I am bored' describes your *internal state*, while 'This meeting is boring' describes the *external quality* of the meeting, which is a direct critique."},{"text":"'I am bored' is more polite, while 'This meeting is boring' is less polite.","isCorrect":false,"rationale":"While this might be true in context, the *grammatical* difference is about 'internal state' vs. 'direct critique', as shown on the slide."}]},
+            {"questionNumber":9,"question":"Complete the example from Slide 19: 'The instructions were ___, leaving the team feeling ___.'","hint":"Are the instructions the *source* or the *receiver*? Is the team the *source* or the *receiver*?","answerOptions":[{"text":"confused / confusing","isCorrect":false,"rationale":"This is incorrect. The instructions (source) must be '-ing' and the team (receiver) must be '-ed'."},{"text":"confusing / confused","isCorrect":true,"rationale":"This is correct. The instructions (source) were 'confusing', which caused the team (receiver) to feel 'confused'."},{"text":"confused / confused","isCorrect":false,"rationale":"This is incorrect. The instructions (source) cannot feel 'confused'."},{"text":"confusing / confusing","isCorrect":false,"rationale":"This is incorrect. The team (receiver) cannot feel 'confusing' in this context."}]},
+            {"questionNumber":10,"question":"What is the 'Golden Rule' from the conclusion on Slide 20?","hint":"The rule is summarized on Slide 20, linking '-ed' and '-ing' to 'receiver' and 'source'.","answerOptions":[{"text":"Use '-ed' for the source, Use '-ing' for the receiver.","isCorrect":false,"rationale":"This is incorrect. The rule is the exact opposite."},{"text":"Use '-ed' for the receiver, Use '-ing' for the source.","isCorrect":true,"rationale":"This is correct. Use '-ed' for the emotion (receiver) and '-ing' for the situation that is the source of the emotion (cause)."},{"text":"Use '-ed' for people, Use '-ing' for things.","isCorrect":false,"rationale":"This is a common *misconception*. A person can be 'boring' or 'interesting' (an '-ing' source), so this rule is incorrect. (See Slide 12)."},{"text":"Use '-ed' for negative feelings, Use '-ing' for positive feelings.","isCorrect":false,"rationale":"This is incorrect. 'Excited' ('-ed') is positive and 'worrying' ('-ing') is negative. The rule is not about positive/negative."}]},
+            {"questionNumber":11,"question":"Fill in the blank: 'I was so ___ in that lesson, I almost fell asleep.' (Slide 6)","hint":"Is the speaker ('I') describing their internal feeling or the cause of the feeling?","answerOptions":[{"text":"boring","isCorrect":false,"rationale":"This is incorrect. 'boring' would describe the lesson (the source). The speaker ('I') is describing their internal feeling ('-ed')."},{"text":"bored","isCorrect":true,"rationale":"This is correct. The speaker ('I') is the receiver of the feeling, so the '-ed' form is used to describe their emotion."}]},
+            {"questionNumber":12,"question":"Fill in the blank: 'I could listen to her for hours. She's so ___. (Slide 12)'","hint":"Is 'she' the source of the interest, or is 'she' feeling interested in something else?","answerOptions":[{"text":"interesting","isCorrect":true,"rationale":"This is correct. 'She' is the *source* of the feeling, causing others to feel interest. This describes her external quality."},{"text":"interested","isCorrect":false,"rationale":"This is incorrect. 'interested' would mean she *feels* interest (e.g., 'She is interested in the project'). Here, she *causes* interest."}]},
+            {"questionNumber":13,"question":"Fill in the blank: 'The stakeholders were clearly ___, as the results were ___.' (Slide 19)","hint":"Who is the receiver (feeling the emotion)? What is the source (causing the emotion)?","answerOptions":[{"text":"disappointed / disappointing","isCorrect":true,"rationale":"This is correct. The stakeholders (receivers) felt 'disappointed' because the results (source) were 'disappointing'."},{"text":"disappointing / disappointed","isCorrect":false,"rationale":"This is incorrect. This implies the stakeholders *caused* disappointment and the results *felt* disappointed, which is impossible."},{"text":"disappointed / disappointed","isCorrect":false,"rationale":"This is incorrect. The results (source) cannot *feel* disappointed."},{"text":"disappointing / disappointing","isCorrect":false,"rationale":"This is incorrect. The stakeholders (receivers) are not the *source* of the disappointment in this context; they are the ones who *feel* it."}]},
+            {"questionNumber":14,"question":"Which sentence is grammatically INCORRECT based on the rules?","hint":"Check each sentence. 'I am interesting in politics' means 'I am a person who is a source of interest' regarding politics. Does that make sense?","answerOptions":[{"text":"He was surprised by the news.","isCorrect":false,"rationale":"This is a correct sentence. 'He' (receiver) felt 'surprised' ('-ed')."},{"text":"The film was very frightening.","isCorrect":false,"rationale":"This is a correct sentence. 'The film' (source) was 'frightening' ('-ing')."},{"text":"I am interesting in politics.","isCorrect":true,"rationale":"This is correct as the answer to 'Which is INCORRECT?'. To describe the *feeling* of interest, you must use '-ed' ('interested'). 'I am interesting' means 'I am a person who causes interest'."},{"text":"That noise is annoying.","isCorrect":false,"rationale":"This is a correct sentence. 'That noise' (source) is 'annoying' ('-ing')."}]},
+            {"questionNumber":15,"question":"Fill in the blank: 'The long day of meetings was extremely ___.'","hint":"Is the 'day' the source of the feeling or the receiver of the feeling?","answerOptions":[{"text":"tiring","isCorrect":true,"rationale":"This is correct. The day (the source) had the quality of being 'tiring'."},{"text":"tired","isCorrect":false,"rationale":"This is incorrect. The day (the source) cannot *feel* 'tired'. The people who attended the meetings feel 'tired'."}]},
+            {"questionNumber":16,"question":"Fill in the blank: 'I was ___ when I heard about the change in plans.'","hint":"Is the speaker ('I') describing their internal feeling or describing themself as the cause?","answerOptions":[{"text":"annoying","isCorrect":false,"rationale":"This is incorrect. 'I was annoying' means 'I' was the *source* of the annoyance. The speaker means they *felt* annoyed."},{"text":"annoyed","isCorrect":true,"rationale":"This is correct. 'I' (the receiver) *felt* the emotion of annoyance ('-ed')."}]},
+            {"questionNumber":17,"question":"Fill in the blank: 'The new discovery is truly ___. All the scientists are ___.'","hint":"Which word describes the discovery (source) and which describes the scientists (receivers)?","answerOptions":[{"text":"amazing / amazed","isCorrect":true,"rationale":"This is correct. The discovery (source) is 'amazing' ('-ing'), which makes the scientists (receivers) feel 'amazed' ('-ed')."},{"text":"amazed / amazing","isCorrect":false,"rationale":"This is incorrect. This implies the discovery *feels* amazed and the scientists *are the cause* of amazement."},{"text":"amazing / amazing","isCorrect":false,"rationale":"This is incorrect. The scientists are not the *source* of the amazement in this context; they *feel* it."},{"text":"amazed / amazed","isCorrect":false,"rationale":"This is incorrect. The discovery (source) cannot *feel* amazed."}]},
+            {"questionNumber":18,"question":"The common rule 'Use -ed for people, Use -ing for things' is flawed. Why? (Slide 12)","hint":"Look at the example on Slide 12: 'She's so interesting.' Is 'she' a person or a thing?","answerOptions":[{"text":"It is not flawed; it is the main rule from the presentation.","isCorrect":false,"rationale":"This is incorrect. The presentation's rule is about 'source' vs 'receiver', not 'people' vs 'things'."},{"text":"Because a person can also be the *source* of a feeling (e.g., 'She is interesting').","isCorrect":true,"rationale":"This is correct. As shown in Slide 12, a person ('She') can be the source, described with an '-ing' adjective. Therefore, the 'people vs. things' rule is wrong."},{"text":"Because a thing can feel an emotion (e.g., 'The chair was bored').","isCorrect":false,"rationale":"This is incorrect. An inanimate object (a thing) cannot feel an emotion."},{"text":"Because '-ed' adjectives are never used for people.","isCorrect":false,"rationale":"This is incorrect. '-ed' adjectives (like 'bored', 'tired', 'surprised') are almost *exclusively* used for people (or animate beings)."}]},
+            {"questionNumber":19,"question":"Fill in the blank: 'I am not ___ by your excuses. Your excuses are not ___.'","hint":"Who is the receiver of the feeling? What is the source?","answerOptions":[{"text":"convincing / convinced","isCorrect":false,"rationale":"This is incorrect. 'I' am the receiver, so I should be 'convinced'. The excuses (source) should be 'convincing'."},{"text":"convinced / convincing","isCorrect":true,"rationale":"This is correct. 'I' (receiver) am not 'convinced' ('-ed') by your excuses (source), which are not 'convincing' ('-ing')."},{"text":"convinced / convinced","isCorrect":false,"rationale":"This is incorrect. The excuses (source) cannot *feel* 'convinced'."},{"text":"convincing / convincing","isCorrect":false,"rationale":"This is incorrect. 'I' (receiver) am not the *source* of the feeling in this context."}]},
+            {"questionNumber":20,"question":"Fill in the blank: 'It's so ___ when you forget someone's name. It makes me feel ___.'","hint":"Which word describes the *situation* (source) and which describes the *feeling* (effect)?","answerOptions":[{"text":"embarrassing / embarrassed","isCorrect":true,"rationale":"This is correct. The situation (source) is 'embarrassing' ('-ing'), which makes the person (receiver) feel 'embarrassed' ('-ed')."},{"text":"embarrassed / embarrassing","isCorrect":false,"rationale":"This is incorrect. The situation (source) cannot *feel* 'embarrassed'."}]},
+            {"questionNumber":21,"question":"(Analytical) A manager wants feedback. Which statement is a *critique of the meeting* (the source)? (Slide 18)","hint":"A critique of the source must use an '-ing' adjective to describe the meeting itself.","answerOptions":[{"text":"I was confused during the meeting.","isCorrect":false,"rationale":"This is incorrect. This is a 'personal admission' of your internal state ('-ed'). It focuses on *you* (the receiver)."},{"text":"The meeting was confusing.","isCorrect":true,"rationale":"This is correct. This is a 'direct critique' of the meeting (the source), describing its external quality ('-ing')."},{"text":"I felt very bored.","isCorrect":false,"rationale":"This is incorrect. This is a 'personal admission' of your internal state ('-ed')."},{"text":"We were all interested.","isCorrect":false,"rationale":"This is incorrect. This describes the *team's* internal state ('-ed'), not a critique of the meeting."}]},
+            {"questionNumber":22,"question":"(Analytical) A manager wants feedback. Which statement is a *personal admission* of your feeling (the receiver)? (Slide 18)","hint":"A 'personal admission' of a feeling must use an '-ed' adjective to describe 'I'.","answerOptions":[{"text":"The presentation was tiring.","isCorrect":false,"rationale":"This is incorrect. This is a critique of the *source* (the presentation)."},{"text":"I felt tired after the presentation.","isCorrect":true,"rationale":"This is correct. This describes *your* internal feeling ('-ed') as the receiver, not a direct critique of the presentation's quality."},{"text":"The presentation was interesting.","isCorrect":false,"rationale":"This is incorrect. This is a description of the *source* (the presentation)."},{"text":"That was a disappointing outcome.","isCorrect":false,"rationale":"This is incorrect. This is a description of the *source* (the outcome)."}]},
+            {"questionNumber":23,"question":"(Data Analysis) A report shows that 80% of employees quit after their first year. The high turnover rate is ___.","hint":"You are analyzing the data (the 80% number). Is this 'data' the source of the feeling or the receiver of it?","answerOptions":[{"text":"worrying","isCorrect":true,"rationale":"This is correct. The turnover rate (the source/situation) is the *cause* of the worry, so it is 'worrying' ('-ing')."},{"text":"worried","isCorrect":false,"rationale":"This is incorrect. The turnover rate (an inanimate number) cannot *feel* 'worried' ('-ed'). Management feels 'worried'."}]},
+            {"questionNumber":24,"question":"(Data Analysis) Based on the report that 80% of employees quit, the management team is now extremely ___.","hint":"Is the management team the *source* of the worry, or are they *feeling* worried (the effect)?","answerOptions":[{"text":"worrying","isCorrect":false,"rationale":"This is incorrect. If the management team is 'worrying', they are the *source* of worry. The report *causes* them to *feel* worried."},{"text":"worried","isCorrect":true,"rationale":"This is correct. The management team (the receiver) *feels* the emotion ('-ed') caused by the data."}]},
+            {"questionNumber":25,"question":"(Scenario Analysis) A new employee gives a presentation. It is clear, innovative, and answers all questions. The team is very impressed.","hint":"Analyze the scenario: What is the source of the feeling? Who is the receiver?","answerOptions":[{"text":"The presentation was impressed, and the team was impressive.","isCorrect":false,"rationale":"This is incorrect. The grammar is reversed."},{"text":"The presentation was impressive, and the team was impressed.","isCorrect":true,"rationale":"This is correct. The presentation (source) was 'impressive' ('-ing'), which caused the team (receiver) to feel 'impressed' ('-ed')."},{"text":"The presentation was impressed, and the team was impressed.","isCorrect":false,"rationale":"This is incorrect. The presentation (source) cannot *feel* impressed."},{"text":"The presentation was impressive, and the team was impressive.","isCorrect":false,"rationALE":"This is incorrect. The team *feels* the emotion; they are not the *source* of it in this context."}]}
+        ];
+
+        // --- QUIZ LOGIC ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerSelected = false;
+
+        // Get DOM Elements
+        const progressBar = document.getElementById('progress-bar');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const hintContainerEl = document.getElementById('hint-container');
+        const feedbackContainerEl = document.getElementById('feedback-container');
+        const hintButton = document.getElementById('hint-button');
+        const nextButton = document.getElementById('next-button');
+        
+        const quizContentEl = document.getElementById('quiz-content');
+        const quizNavigationEl = document.getElementById('quiz-navigation');
+        const resultsContainerEl = document.getElementById('results-container');
+        const resultsScoreEl = document.getElementById('results-score');
+        const restartButton = document.getElementById('restart-button');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultsContainerEl.style.display = 'none';
+            quizContentEl.style.display = 'block';
+            quizNavigationEl.style.display = 'flex';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answerSelected = false;
+            const question = quizData[currentQuestionIndex];
+
+            // Update Progress Bar
+            const progressPercent = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Reset UI
+            questionNumberEl.textContent = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            questionTextEl.innerHTML = question.question; // Use innerHTML to render italics
+            optionsContainerEl.innerHTML = '';
+            hintContainerEl.style.display = 'none';
+            hintContainerEl.textContent = question.hint;
+            feedbackContainerEl.style.display = 'none';
+            nextButton.style.display = 'none';
+            hintButton.style.display = 'block';
+
+            // Create option buttons
+            question.answerOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option.text;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectAnswer(button, option));
+                optionsContainerEl.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedButton, option) {
+            if (answerSelected) return; // Prevent multiple selections
+            answerSelected = true;
+
+            // Disable all buttons
+            Array.from(optionsContainerEl.children).forEach(btn => {
+                btn.disabled = true;
+            });
+
+            // Show feedback
+            feedbackContainerEl.innerHTML = option.rationale;
+            feedbackContainerEl.style.display = 'block';
+            hintButton.style.display = 'none';
+
+            if (option.isCorrect) {
+                score++;
+                selectedButton.classList.add('correct');
+                feedbackContainerEl.classList.add('correct');
+                feedbackContainerEl.classList.remove('incorrect');
+            } else {
+                selectedButton.classList.add('incorrect');
+                feedbackContainerEl.classList.add('incorrect');
+                feedbackContainerEl.classList.remove('correct');
+
+                // Highlight the correct answer
+                const correctOption = quizData[currentQuestionIndex].answerOptions.findIndex(opt => opt.isCorrect);
+                optionsContainerEl.children[correctOption].classList.add('correct');
+            }
+
+            // Show 'Next' or 'Finish' button
+            if (currentQuestionIndex < quizData.length - 1) {
+                nextButton.textContent = 'Next Question';
+            } else {
+                nextButton.textContent = 'Finish Quiz';
+            }
+            nextButton.style.display = 'block';
+        }
+
+        function showHint() {
+            hintContainerEl.style.display = 'block';
+            hintButton.style.display = 'none';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            // Update progress bar to 100%
+            progressBar.style.width = `100%`;
+
+            // Hide quiz, show results
+            quizContentEl.style.display = 'none';
+            quizNavigationEl.style.display = 'none';
+            resultsContainerEl.style.display = 'block';
+            resultsScoreEl.innerHTML = `Your score: <strong>${score} / ${quizData.length}</strong>`;
+        }
+
+        // Event Listeners
+        hintButton.addEventListener('click', showHint);
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', startQuiz);
+
+        // Initial Load
+        startQuiz();
+    </script>
+</body>
+</html>
